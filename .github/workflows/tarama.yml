@@ -1,0 +1,24 @@
+# Repo içinde .github/workflows/tarama.yml olarak kaydet
+name: BIST Tarama
+
+on:
+  schedule:
+    - cron: "30 15 * * 1-5"   # UTC 15:30 = Türkiye 18:30 (BIST kapanışından sonra)
+  workflow_dispatch:           # Actions sekmesinden elle çalıştırma
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tarama ve Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bist_tarama_bot.py --tickers-file hisseler.txt
